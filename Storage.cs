@@ -71,6 +71,7 @@ public class Storage
                           GROUP BY url
                           ORDER BY url;
                           """;
+        var hasRows = false;
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
@@ -78,10 +79,16 @@ public class Storage
            var total = reader.GetInt64(1);
            var upCount = reader.GetInt64(2);
            var avgMS = reader.GetDouble(3);
+           hasRows = true;
 
             var uptimePct = (double)upCount / total * 100.0;
 
             Console.WriteLine($"{url} | Uptime: {uptimePct:F1}% ({upCount}/{total}) | Avg: {avgMS} ms");
+        }
+
+        if (!hasRows)
+        {
+            Console.WriteLine("No checks recorded yet.");
         }
     }
 }
