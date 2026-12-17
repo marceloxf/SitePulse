@@ -23,6 +23,7 @@ foreach (var r in results)
 }
 
 Console.WriteLine($"Total checks saved: {storage.Count()}");
+storage.PrintSummary();
 
 static async Task<CheckResult> CheckSiteAsync(HttpClient client, string url)
 {

@@ -55,4 +55,33 @@ public class Storage
         cmd.CommandText = "SELECT COUNT(*) FROM checks;";
         return (long)(cmd.ExecuteScalar() ?? 0L);
     }
+    
+    public void PrintSummary()
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+                          SELECT
+                              url,
+                              COUNT(*) AS total,
+                              SUM(is_up) AS up_count,
+                              ROUND(AVG(latency_ms), 1) AS avg_ms
+                          FROM checks
+                          GROUP BY url
+                          ORDER BY url;
+                          """;
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+           var url = reader.GetString(0);
+           var total = reader.GetInt64(1);
+           var upCount = reader.GetInt64(2);
+           var avgMS = reader.GetDouble(3);
+
+            var uptimePct = (double)upCount / total * 100.0;
+
+            Console.WriteLine($"{url} | Uptime: {uptimePct:F1}% ({upCount}/{total}) | Avg: {avgMS} ms");
+        }
+    }
 }
