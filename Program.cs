@@ -6,8 +6,9 @@ string[] urls =
     "https://github.com/marceloxf",
     "https://marceloxf.dev/xxxx"
 ];
-using var client = new HttpClient{Timeout = TimeSpan.FromSeconds(5)};
 
+using var client = new HttpClient{Timeout = TimeSpan.FromSeconds(5)};
+var storage = new Storage("sitepulse.db");
 var tasks = urls.Select(url => CheckSiteAsync(client, url));
 var results = await Task.WhenAll(tasks);
 
@@ -18,7 +19,10 @@ foreach (var r in results)
         Console.WriteLine($"[{status}] {r.Url} | Error: {r.Error} ({r.LatencyMs} ms)");
     else
         Console.WriteLine($"[{status}] {r.Url} | {r.StatusCode} | {r.LatencyMs} ms");
+    storage.Save(r);
 }
+
+Console.WriteLine($"Total checks saved: {storage.Count()}");
 
 static async Task<CheckResult> CheckSiteAsync(HttpClient client, string url)
 {
@@ -35,4 +39,4 @@ static async Task<CheckResult> CheckSiteAsync(HttpClient client, string url)
         return new CheckResult(url, false, null, sw.ElapsedMilliseconds, ex.Message, DateTime.UtcNow);
     }
 }
-record CheckResult(string Url, bool IsUp, int? StatusCode, long LatencyMs, string? Error, DateTime CheckedAtUtc);
+public record CheckResult(string Url, bool IsUp, int? StatusCode, long LatencyMs, string? Error, DateTime CheckedAtUtc);
