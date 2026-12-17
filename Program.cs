@@ -1,11 +1,20 @@
 ﻿using System.Diagnostics;
+using System.Text.Json;
 
-string[] urls =
-[
-    "https://marceloxf.dev",
-    "https://github.com/marceloxf",
-    "https://marceloxf.dev/xxxx"
-];
+if (!File.Exists("sites.json"))
+{
+    Console.WriteLine("Error file sites.json not found");
+    return;
+}
+
+var json = File.ReadAllText("sites.json");
+var urls = JsonSerializer.Deserialize<string[]>(json) ?? [];
+
+if (urls.Length == 0)
+{
+    Console.WriteLine("No urls configured in sites.json`");
+    return;
+}
 
 using var client = new HttpClient{Timeout = TimeSpan.FromSeconds(5)};
 var storage = new Storage("sitepulse.db");
