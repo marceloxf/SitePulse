@@ -1,19 +1,31 @@
 ﻿using System.Diagnostics;
 
-var url = "https://marceloxf.dev/";
+string[] urls =
+[
+    "https://marceloxf.dev",
+    "https://github.com/marceloxf",
+    "https://marceloxf.dev/xxxx"
+];
 using var client = new HttpClient{Timeout = TimeSpan.FromSeconds(5)};
-var sw = Stopwatch.StartNew();
-try
+
+foreach (var url in urls)
 {
-    var response = await client.GetAsync(url);
-    sw.Stop();
-    var status = response.IsSuccessStatusCode ? "UP" : "DOWN";
-    Console.WriteLine($"[{status}] {url} | {(int)response.StatusCode} | {sw.ElapsedMilliseconds} ms");
-}
-catch (Exception ex)
-{
-    sw.Stop();
-    Console.WriteLine($"[DOWN] {url}| Error: {ex.Message}");
+    await CheckSiteAsync(client, url);
 }
 
-
+static async Task CheckSiteAsync(HttpClient client, string url)
+{
+    var sw = Stopwatch.StartNew();
+    try
+    {
+        var response = await client.GetAsync(url);
+        sw.Stop();
+        var status = response.IsSuccessStatusCode ? "UP" : "DOWN";
+        Console.WriteLine($"[{status}] {url} | {(int)response.StatusCode} | {sw.ElapsedMilliseconds} ms");
+    }
+    catch (Exception ex)
+    {
+        sw.Stop();
+        Console.WriteLine($"[DOWN] {url} | Error: {ex.Message}");
+    }
+}
